@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — Inventory</title>
+  <link rel="stylesheet" href="/stylesheets/output.css" />
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex">
+  <%- include('../partials/sidebar', { currentPath: '/items' }) %>
+  <div class="flex-1 flex flex-col min-h-screen ml-64">
+    <%- include('../partials/navbar', { lowStockCount: 0 }) %>
+    <main class="flex-1 p-6">
+
+      <div class="max-w-2xl mx-auto">
+        <a href="/items/<%= item._id %>" class="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">← Quay lại</a>
+        <div class="card">
+          <h2 class="text-lg font-semibold text-gray-800 mb-6">Chỉnh sửa: <%= item.name %></h2>
+          <%- include('../partials/alert') %>
+
+          <form action="/items/<%= item._id %>/update" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tên vật dụng <span class="text-red-500">*</span></label>
+                <input type="text" name="name" class="input-field" value="<%= item.name %>" required />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Mô tả</label>
+                <textarea name="description" rows="2" class="input-field resize-none"><%= item.description %></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Danh mục <span class="text-red-500">*</span></label>
+                <select name="category" class="input-field" required>
+                  <option value="">-- Chọn danh mục --</option>
+                  <% categories.forEach(function(c) { %>
+                    <option value="<%= c._id %>" <%= String(item.category._id) === String(c._id) ? 'selected' : '' %>>
+                      <%= c.icon %> <%= c.name %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Vị trí <span class="text-red-500">*</span></label>
+                <select name="location" class="input-field" required>
+                  <option value="">-- Chọn vị trí --</option>
+                  <% locations.forEach(function(l) { %>
+                    <option value="<%= l._id %>" <%= String(item.location._id) === String(l._id) ? 'selected' : '' %>>
+                      <%= l.icon %> <%= l.name %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Số lượng <span class="text-red-500">*</span></label>
+                <input type="number" name="quantity" class="input-field" value="<%= item.quantity %>" min="0" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Đơn vị <span class="text-red-500">*</span></label>
+                <input type="text" name="unit" class="input-field" value="<%= item.unit %>" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ngưỡng cảnh báo</label>
+                <input type="number" name="minQuantity" class="input-field" value="<%= item.minQuantity %>" min="0" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Hình ảnh mới</label>
+                <% if (item.image) { %>
+                  <img src="<%= item.image %>" alt="<%= item.name %>"
+                    class="w-20 h-20 rounded-lg object-cover border border-gray-200 mb-2" />
+                <% } %>
+                <input type="file" name="image" accept="image/*" class="input-field py-1.5" />
+              </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+              <button type="submit" class="btn-primary">💾 Cập nhật</button>
+              <a href="/items/<%= item._id %>" class="btn-secondary">Hủy</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+    <footer class="text-center text-xs text-gray-400 py-4 border-t border-gray-100">© 2024 Inventory App</footer>
+  </div>
+</body>
+</html>

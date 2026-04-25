@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — Inventory</title>
+  <link rel="stylesheet" href="/stylesheets/output.css" />
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex">
+  <%- include('../partials/sidebar', { currentPath: '/items' }) %>
+  <div class="flex-1 flex flex-col min-h-screen ml-64">
+    <%- include('../partials/navbar', { lowStockCount: 0 }) %>
+    <main class="flex-1 p-6 space-y-5">
+
+      <div class="flex items-center justify-between">
+        <a href="/items" class="text-sm text-gray-500 hover:text-gray-700">← Danh sách vật dụng</a>
+        <% if (user.role === 'admin') { %>
+          <div class="flex gap-2">
+            <a href="/items/<%= item._id %>/edit" class="btn-secondary">✏️ Sửa</a>
+            <form action="/items/<%= item._id %>/delete" method="POST"
+              onsubmit="return confirm('Xóa vật dụng này?')">
+              <button type="submit" class="btn-danger">🗑️ Xóa</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Item Info -->
+        <div class="card lg:col-span-1 space-y-4">
+          <% if (item.image) { %>
+            <img src="<%= item.image %>" alt="<%= item.name %>"
+              class="w-full h-48 object-cover rounded-xl border border-gray-100" />
+          <% } else { %>
+            <div class="w-full h-48 bg-gray-100 rounded-xl flex items-center justify-center text-6xl">📦</div>
+          <% } %>
+
+          <div>
+            <h2 class="text-xl font-bold text-gray-800"><%= item.name %></h2>
+            <% if (item.description) { %>
+              <p class="text-sm text-gray-500 mt-1"><%= item.description %></p>
+            <% } %>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Danh mục</span>
+              <span class="font-medium"><%= item.category ? item.category.icon + ' ' + item.category.name : '—' %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Vị trí</span>
+              <span class="font-medium"><%= item.location ? item.location.icon + ' ' + item.location.name : '—' %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Tồn kho</span>
+              <span class="font-bold text-lg text-gray-800"><%= item.quantity %> <span class="text-gray-400 font-normal text-sm"><%= item.unit %></span></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Ngưỡng cảnh báo</span>
+              <span class="font-medium"><%= item.minQuantity %> <%= item.unit %></span>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-gray-500">Trạng thái</span>
+              <% if (item.quantity === 0) { %>
+                <span class="badge-danger">Hết hàng</span>
+              <% } else if (item.quantity <= item.minQuantity) { %>
+                <span class="badge-warning">Sắp hết</span>
+              <% } else { %>
+                <span class="badge-success">Còn hàng</span>
+              <% } %>
+            </div>
+          </div>
+
+          <a href="/transactions/create?item=<%= item._id %>" class="btn-primary w-full text-center block">
+            📤 Nhập / Xuất kho
+          </a>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card lg:col-span-2">
+          <h3 class="text-base font-semibold text-gray-800 mb-4">Lịch sử giao dịch</h3>
+          <% if (transactions.length === 0) { %>
+            <p class="text-sm text-gray-400 text-center py-10">Chưa có giao dịch nào</p>
+          <% } else { %>
+            <div class="space-y-3">
+              <% transactions.forEach(function(t) { %>
+                <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm
+                      <%= t.type === 'in' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+                      <%= t.type === 'in' ? '↑' : '↓' %>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-800">
+                        <%= t.type === 'in' ? 'Nhập kho' : 'Xuất kho' %>
+                        <span class="font-normal text-gray-500">+<%= t.quantity %> <%= item.unit %></span>
+                      </p>
+                      <p class="text-xs text-gray-400">
+                        <%= t.user ? t.user.name : '' %> •
+                        <%= new Date(t.createdAt).toLocaleString('vi-VN') %>
+                      </p>
+                      <% if (t.note) { %>
+                        <p class="text-xs text-gray-400 italic">"<%= t.note %>"</p>
+                      <% } %>
+                    </div>
+                  </div>
+                  <div class="text-right text-xs text-gray-400">
+                    <p><%= t.quantityBefore %> → <span class="font-semibold text-gray-700"><%= t.quantityAfter %></span> <%= item.unit %></p>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+    </main>
+    <footer class="text-center text-xs text-gray-400 py-4 border-t border-gray-100">© 2024 Inventory App</footer>
+  </div>
+</body>
+</html>

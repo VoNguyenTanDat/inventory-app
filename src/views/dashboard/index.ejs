@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — Inventory</title>
+  <link rel="stylesheet" href="/stylesheets/output.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex">
+  <%- include('../partials/sidebar', { currentPath: '/dashboard' }) %>
+  <div class="flex-1 flex flex-col min-h-screen ml-64">
+    <%- include('../partials/navbar', { lowStockCount: lowStockItems.length }) %>
+
+    <!-- Realtime toast -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 space-y-2"></div>
+
+    <main class="flex-1 p-6 space-y-6">
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-2xl">📦</div>
+          <div>
+            <p class="text-sm text-gray-500">Tổng vật dụng</p>
+            <p class="text-2xl font-bold text-gray-800"><%= totalItems %></p>
+          </div>
+        </div>
+        <div class="card flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-2xl">🏷️</div>
+          <div>
+            <p class="text-sm text-gray-500">Danh mục</p>
+            <p class="text-2xl font-bold text-gray-800"><%= totalCategories %></p>
+          </div>
+        </div>
+        <div class="card flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-2xl">📍</div>
+          <div>
+            <p class="text-sm text-gray-500">Vị trí</p>
+            <p class="text-2xl font-bold text-gray-800"><%= totalLocations %></p>
+          </div>
+        </div>
+        <div class="card flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center text-2xl">⚠️</div>
+          <div>
+            <p class="text-sm text-gray-500">Sắp hết hàng</p>
+            <p class="text-2xl font-bold text-red-600"><%= lowStockItems.length %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card">
+          <h2 class="text-base font-semibold text-gray-800 mb-4">📊 Nhập/Xuất kho 30 ngày qua</h2>
+          <canvas id="transactionChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h2 class="text-base font-semibold text-gray-800 mb-4">📦 Phân bổ theo danh mục</h2>
+          <canvas id="categoryChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Low Stock -->
+        <div class="card">
+          <h2 class="text-base font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span>⚠️</span> Vật dụng sắp hết
+          </h2>
+          <% if (lowStockItems.length === 0) { %>
+            <p class="text-sm text-gray-400 text-center py-6">Không có vật dụng nào sắp hết 🎉</p>
+          <% } else { %>
+            <div class="space-y-3">
+              <% lowStockItems.slice(0, 5).forEach(function(item) { %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="text-xl"><%= item.category ? item.category.icon : '📦' %></span>
+                    <div>
+                      <p class="text-sm font-medium text-gray-800"><%= item.name %></p>
+                      <p class="text-xs text-gray-400"><%= item.location ? item.location.name : '' %></p>
+                    </div>
+                  </div>
+                  <span class="badge-danger"><%= item.quantity %> <%= item.unit %></span>
+                </div>
+              <% }) %>
+            </div>
+            <% if (lowStockItems.length > 5) { %>
+              <a href="/items" class="block text-center text-xs text-blue-600 mt-4 hover:underline">Xem tất cả (<%= lowStockItems.length %>) →</a>
+            <% } %>
+          <% } %>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card">
+          <h2 class="text-base font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span>📋</span> Giao dịch gần đây
+            <span id="liveIndicator" class="ml-auto flex items-center gap-1 text-xs text-green-500 font-normal">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse inline-block"></span> Live
+            </span>
+          </h2>
+          <div id="transactionList" class="space-y-3">
+          <% if (recentTransactions.length === 0) { %>
+            <p class="text-sm text-gray-400 text-center py-6">Chưa có giao dịch nào</p>
+          <% } else { %>
+            <% recentTransactions.forEach(function(t) { %>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-800"><%= t.item ? t.item.name : 'N/A' %></p>
+                  <p class="text-xs text-gray-400"><%= t.user ? t.user.name : '' %> • <%= new Date(t.createdAt).toLocaleDateString('vi-VN') %></p>
+                </div>
+                <span class="<%= t.type === 'in' ? 'badge-success' : 'badge-danger' %>">
+                  <%= t.type === 'in' ? '+' : '-' %><%= t.quantity %> <%= t.item ? t.item.unit : '' %>
+                </span>
+              </div>
+            <% }) %>
+          <% } %>
+          </div>
+          <a href="/transactions" class="block text-center text-xs text-blue-600 mt-4 hover:underline">Xem tất cả →</a>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <h2 class="text-base font-semibold text-gray-800 mb-4">Thao tác nhanh</h2>
+        <div class="flex flex-wrap gap-3">
+          <% if (user.role === 'admin') { %>
+            <a href="/items/create" class="btn-primary">➕ Thêm vật dụng</a>
+          <% } %>
+          <a href="/transactions/create" class="btn-secondary">📤 Nhập / Xuất kho</a>
+          <a href="/export/items/excel" class="btn-secondary">📊 Xuất Excel</a>
+          <a href="/export/items/pdf" class="btn-secondary">📄 Xuất PDF</a>
+        </div>
+      </div>
+
+    </main>
+    <footer class="text-center text-xs text-gray-400 py-4 border-t border-gray-100">© 2024 Inventory App</footer>
+  </div>
+
+  <script>
+    // ── Chart.js ──────────────────────────────────────────
+    const stats = <%- stats %>;
+
+    // Build transaction chart data (last 7 days)
+    const days = [];
+    const inData = [];
+    const outData = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      days.push(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }));
+      const inEntry = stats.find(s => s._id.day === key && s._id.type === 'in');
+      const outEntry = stats.find(s => s._id.day === key && s._id.type === 'out');
+      inData.push(inEntry ? inEntry.total : 0);
+      outData.push(outEntry ? outEntry.total : 0);
+    }
+
+    new Chart(document.getElementById('transactionChart'), {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [
+          { label: 'Nhập kho', data: inData, backgroundColor: '#86efac', borderColor: '#22c55e', borderWidth: 1 },
+          { label: 'Xuất kho', data: outData, backgroundColor: '#fca5a5', borderColor: '#ef4444', borderWidth: 1 },
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Category chart
+    const categoryData = <%- categoryData %>;
+    if (categoryData.labels.length > 0) {
+      new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: categoryData.labels,
+          datasets: [{ data: categoryData.values, backgroundColor: ['#60a5fa','#34d399','#f472b6','#fbbf24','#a78bfa','#fb923c','#2dd4bf','#e879f9'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // ── Socket.io realtime ─────────────────────────────────
+    const socket = io();
+    socket.emit('join', '<%= user._id %>');
+
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      const bg = type === 'warning' ? 'bg-yellow-100 border-yellow-400 text-yellow-800' : 'bg-green-100 border-green-400 text-green-800';
+      toast.className = `${bg} border px-4 py-3 rounded-lg shadow-lg text-sm max-w-xs`;
+      toast.innerHTML = message;
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    socket.on('new_transaction', (data) => {
+      const icon = data.type === 'in' ? '📥' : '📤';
+      const sign = data.type === 'in' ? '+' : '-';
+      showToast(`${icon} <b>${data.itemName}</b> ${sign}${data.quantity} ${data.unit} bởi ${data.user}`, 'success');
+
+      // Prepend to transaction list
+      const list = document.getElementById('transactionList');
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between animate-pulse';
+      row.innerHTML = `
+        <div>
+          <p class="text-sm font-medium text-gray-800">${data.itemName}</p>
+          <p class="text-xs text-gray-400">${data.user} • ${data.time}</p>
+        </div>
+        <span class="${data.type === 'in' ? 'badge-success' : 'badge-danger'}">
+          ${sign}${data.quantity} ${data.unit}
+        </span>`;
+      list.prepend(row);
+      setTimeout(() => row.classList.remove('animate-pulse'), 2000);
+    });
+
+    socket.on('low_stock', (data) => {
+      showToast(`⚠️ <b>${data.name}</b> sắp hết! Còn ${data.quantity} ${data.unit}`, 'warning');
+    });
+  </script>
+</body>
+</html>

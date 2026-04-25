@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 — Lỗi máy chủ</title>
+  <link rel="stylesheet" href="/stylesheets/output.css" />
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+  <div class="text-center">
+    <p class="text-8xl font-bold text-gray-200">500</p>
+    <h1 class="text-2xl font-semibold text-gray-700 mt-2">Lỗi máy chủ</h1>
+    <p class="text-gray-400 mt-2">Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.</p>
+    <% if (locals.message && process.env.NODE_ENV === 'development') { %>
+      <code class="block mt-3 text-xs text-red-400 bg-red-50 px-4 py-2 rounded-lg max-w-lg mx-auto text-left"><%= message %></code>
+    <% } %>
+    <a href="/dashboard" class="btn-primary mt-6 inline-block">🏠 Về trang chủ</a>
+  </div>
+</body>
+</html>

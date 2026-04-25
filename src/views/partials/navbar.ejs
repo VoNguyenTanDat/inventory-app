@@ -1,0 +1,19 @@
+<header class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+  <h1 class="text-lg font-semibold text-gray-800"><%= title %></h1>
+
+  <div class="flex items-center gap-4">
+    <!-- Low stock alert badge -->
+    <% if (locals.lowStockCount && lowStockCount > 0) { %>
+    <a href="/items?lowStock=1" class="relative">
+      <span class="text-xl">🔔</span>
+      <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">
+        <%= lowStockCount %>
+      </span>
+    </a>
+    <% } %>
+
+    <% if (locals.user) { %>
+    <span class="text-sm text-gray-500">Xin chào, <span class="font-medium text-gray-800"><%= user.name %></span></span>
+    <% } %>
+  </div>
+</header>

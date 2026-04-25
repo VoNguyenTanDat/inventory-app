@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> — Inventory</title>
+  <link rel="stylesheet" href="/stylesheets/output.css" />
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex">
+  <%- include('../partials/sidebar', { currentPath: '/categories' }) %>
+  <div class="flex-1 flex flex-col min-h-screen ml-64">
+    <%- include('../partials/navbar', { lowStockCount: 0 }) %>
+    <main class="flex-1 p-6 space-y-5">
+
+      <%- include('../partials/alert') %>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Add Form -->
+        <% if (user.role === 'admin') { %>
+        <div class="card">
+          <h2 class="text-base font-semibold text-gray-800 mb-4">Thêm danh mục</h2>
+          <form action="/categories" method="POST" class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Icon (emoji)</label>
+              <input type="text" name="icon" class="input-field" value="📦" maxlength="5" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Tên danh mục <span class="text-red-500">*</span></label>
+              <input type="text" name="name" class="input-field" placeholder="VD: Đồ ăn" required />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Mô tả</label>
+              <input type="text" name="description" class="input-field" placeholder="Ghi chú..." />
+            </div>
+            <button type="submit" class="btn-primary w-full">➕ Thêm</button>
+          </form>
+        </div>
+        <% } %>
+
+        <!-- List -->
+        <div class="<%= user.role === 'admin' ? 'lg:col-span-2' : 'lg:col-span-3' %>">
+          <div class="card p-0 overflow-hidden">
+            <% if (categories.length === 0) { %>
+              <div class="text-center py-12">
+                <span class="text-4xl">🏷️</span>
+                <p class="text-gray-400 mt-2">Chưa có danh mục nào</p>
+              </div>
+            <% } else { %>
+              <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                  <tr>
+                    <th class="text-left px-5 py-3 font-medium text-gray-500">Danh mục</th>
+                    <th class="text-left px-5 py-3 font-medium text-gray-500">Mô tả</th>
+                    <th class="text-left px-5 py-3 font-medium text-gray-500">Tạo bởi</th>
+                    <% if (user.role === 'admin') { %><th class="px-5 py-3"></th><% } %>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                  <% categories.forEach(function(c) { %>
+                    <tr class="hover:bg-gray-50">
+                      <td class="px-5 py-3 font-medium"><%= c.icon %> <%= c.name %></td>
+                      <td class="px-5 py-3 text-gray-500"><%= c.description || '—' %></td>
+                      <td class="px-5 py-3 text-gray-500"><%= c.createdBy ? c.createdBy.name : '—' %></td>
+                      <% if (user.role === 'admin') { %>
+                        <td class="px-5 py-3">
+                          <div class="flex gap-3 justify-end">
+                            <button
+                              data-id="<%= c._id %>"
+                              data-icon="<%= c.icon %>"
+                              data-name="<%= c.name %>"
+                              data-desc="<%= c.description || '' %>"
+                              onclick="openEditModal(this)"
+                              class="text-xs text-gray-500 hover:underline">Sửa</button>
+                            <form action="/categories/<%= c._id %>/delete" method="POST"
+                              onsubmit="return confirm('Xóa danh mục này?')">
+                              <button type="submit" class="text-xs text-red-500 hover:underline">Xóa</button>
+                            </form>
+                          </div>
+                        </td>
+                      <% } %>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    <footer class="text-center text-xs text-gray-400 py-4 border-t border-gray-100">© 2024 Inventory App</footer>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h3 class="text-base font-semibold text-gray-800 mb-4">Chỉnh sửa danh mục</h3>
+      <form id="editForm" method="POST" class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Icon</label>
+          <input type="text" id="editIcon" name="icon" class="input-field" maxlength="5" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tên danh mục</label>
+          <input type="text" id="editName" name="name" class="input-field" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Mô tả</label>
+          <input type="text" id="editDesc" name="description" class="input-field" />
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="submit" class="btn-primary">💾 Cập nhật</button>
+          <button type="button" onclick="closeEditModal()" class="btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openEditModal(btn) {
+      const id   = btn.dataset.id;
+      const icon = btn.dataset.icon;
+      const name = btn.dataset.name;
+      const desc = btn.dataset.desc;
+      document.getElementById('editForm').action = '/categories/' + id + '/update';
+      document.getElementById('editIcon').value = icon;
+      document.getElementById('editName').value = name;
+      document.getElementById('editDesc').value = desc;
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
