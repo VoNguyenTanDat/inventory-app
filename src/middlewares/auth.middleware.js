@@ -21,7 +21,7 @@ const requireAuth = async (req, res, next) => {
 
 const requireGuest = (req, res, next) => {
   const token = req.cookies.token;
-  if (token) return res.redirect('/dashboard');
+  if (token) return res.redirect('/');
   next();
 };
 

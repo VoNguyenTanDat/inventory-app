@@ -1,7 +1,7 @@
 <aside class="fixed top-0 left-0 h-full w-64 bg-gray-900 text-white flex flex-col z-30">
   <!-- Logo -->
   <div class="px-6 py-5 border-b border-gray-700">
-    <a href="/dashboard" class="flex items-center gap-3">
+    <a href="/" class="flex items-center gap-3">
       <span class="text-2xl">📦</span>
       <span class="font-bold text-lg tracking-tight">Inventory</span>
     </a>
@@ -11,9 +11,9 @@
   <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
     <% const path = locals.currentPath || ''; %>
 
-    <a href="/dashboard"
+    <a href="/"
       class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-             <%= path === '/dashboard' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700' %>">
+             <%= path === '/' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700' %>">
       <span>🏠</span> Tổng quan
     </a>
 

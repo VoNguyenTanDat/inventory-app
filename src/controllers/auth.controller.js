@@ -49,7 +49,7 @@ const login = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       secure: process.env.NODE_ENV === 'production',
     });
-    res.redirect('/dashboard');
+    res.redirect('/');
   } catch (err) {
     res.render('auth/login', { title: 'Đăng nhập', error: err.message });
   }
@@ -66,7 +66,7 @@ const register = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       secure: process.env.NODE_ENV === 'production',
     });
-    res.redirect('/dashboard');
+    res.redirect('/');
   } catch (err) {
     res.render('auth/register', { title: 'Đăng ký', error: err.message });
   }
