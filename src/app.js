@@ -12,7 +12,11 @@ mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => console.error('❌ MongoDB error:', err));
 
+const expressLayouts = require('express-ejs-layouts');
+
 // ─── View Engine ─────────────────────────────────────────
+app.use(expressLayouts);
+app.set('layout', 'layouts/main');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -22,6 +26,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Set global locals for views
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
+
 // ─── Routes ──────────────────────────────────────────────
 app.use('/', require('./routes/index.route'));
 
