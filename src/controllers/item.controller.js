@@ -24,33 +24,17 @@ const itemSchema = Joi.object({
 
 const index = async (req, res, next) => {
   try {
-    const { search, category, location, status, sort, page = 1 } = req.query;
-    const limit = 10;
-    const skip = (parseInt(page) - 1) * limit;
+    const { search, category } = req.query;
 
-    const [items, totalCount, categories, locations] = await Promise.all([
-      itemService.getAllItems({ search, category, location, status, sort, limit, skip }),
-      itemService.countItems({ search, category, location, status }),
+    const [items, categories, locations] = await Promise.all([
+      itemService.getAllItems({ search, category }),
       Category.find().sort('name'),
       Location.find().sort('name'),
     ]);
 
-    const totalPages = Math.ceil(totalCount / limit);
-
-    // Build pagination base query string (without page)
-    const { page: _p, ...restQuery } = req.query;
-    const paginationBase = new URLSearchParams(restQuery).toString();
-
-    // Build export query string
-    const { page: _p2, ...exportQuery } = req.query;
-    const queryString = Object.keys(exportQuery).length
-      ? '?' + new URLSearchParams(exportQuery).toString()
-      : '';
-
     res.render('items/index', {
       title: 'Vật dụng', items, categories, locations,
-      query: req.query, totalCount, totalPages,
-      currentPage: parseInt(page), paginationBase, queryString,
+      query: req.query
     });
   } catch (err) { next(err); }
 };

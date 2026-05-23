@@ -1,4 +1,5 @@
 const Category = require('../models/Category');
+const Item = require('../models/Item');
 const Joi = require('joi');
 
 const schema = Joi.object({
@@ -46,7 +47,6 @@ const update = async (req, res, next) => {
 
 const destroy = async (req, res, next) => {
   try {
-    const Item = require('../models/Item');
     const itemCount = await Item.countDocuments({ category: req.params.id });
     if (itemCount > 0) {
       return res.redirect(

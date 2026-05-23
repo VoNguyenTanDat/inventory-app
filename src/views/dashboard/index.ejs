@@ -30,19 +30,7 @@
         </div>
       </div>
 
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="card">
-          <h2 class="text-base font-semibold text-gray-800 mb-4">📊 Nhập/Xuất kho 30 ngày qua</h2>
-          <canvas id="transactionChart" height="200"></canvas>
-        </div>
-        <div class="card">
-          <h2 class="text-base font-semibold text-gray-800 mb-4">📦 Phân bổ theo danh mục</h2>
-          <canvas id="categoryChart" height="200"></canvas>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         <!-- Low Stock -->
         <div class="card">
           <h2 class="text-base font-semibold text-gray-800 mb-4 flex items-center gap-2">
@@ -108,90 +96,5 @@
             <a href="/items/create" class="btn-primary">➕ Thêm vật dụng</a>
           <% } %>
           <a href="/transactions/create" class="btn-secondary">📤 Nhập / Xuất kho</a>
-          <a href="/export/items/excel" class="btn-secondary">📊 Xuất Excel</a>
-          <a href="/export/items/pdf" class="btn-secondary">📄 Xuất PDF</a>
         </div>
       </div>
-
-<script>
-    // ── Chart.js ──────────────────────────────────────────
-    const stats = <%- stats %>;
-
-    // Build transaction chart data (last 7 days)
-    const days = [];
-    const inData = [];
-    const outData = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      days.push(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }));
-      const inEntry = stats.find(s => s._id.day === key && s._id.type === 'in');
-      const outEntry = stats.find(s => s._id.day === key && s._id.type === 'out');
-      inData.push(inEntry ? inEntry.total : 0);
-      outData.push(outEntry ? outEntry.total : 0);
-    }
-
-    new Chart(document.getElementById('transactionChart'), {
-      type: 'bar',
-      data: {
-        labels: days,
-        datasets: [
-          { label: 'Nhập kho', data: inData, backgroundColor: '#86efac', borderColor: '#22c55e', borderWidth: 1 },
-          { label: 'Xuất kho', data: outData, backgroundColor: '#fca5a5', borderColor: '#ef4444', borderWidth: 1 },
-        ]
-      },
-      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
-    });
-
-    // Category chart
-    const categoryData = <%- categoryData %>;
-    if (categoryData.labels.length > 0) {
-      new Chart(document.getElementById('categoryChart'), {
-        type: 'doughnut',
-        data: {
-          labels: categoryData.labels,
-          datasets: [{ data: categoryData.values, backgroundColor: ['#60a5fa','#34d399','#f472b6','#fbbf24','#a78bfa','#fb923c','#2dd4bf','#e879f9'] }]
-        },
-        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-
-    // ── Socket.io realtime ─────────────────────────────────
-    const socket = io();
-    socket.emit('join', '<%= user._id %>');
-
-    function showToast(message, type) {
-      const toast = document.createElement('div');
-      const bg = type === 'warning' ? 'bg-yellow-100 border-yellow-400 text-yellow-800' : 'bg-green-100 border-green-400 text-green-800';
-      toast.className = `${bg} border px-4 py-3 rounded-lg shadow-lg text-sm max-w-xs`;
-      toast.innerHTML = message;
-      document.getElementById('toastContainer').appendChild(toast);
-      setTimeout(() => toast.remove(), 5000);
-    }
-
-    socket.on('new_transaction', (data) => {
-      const icon = data.type === 'in' ? '📥' : '📤';
-      const sign = data.type === 'in' ? '+' : '-';
-      showToast(`${icon} <b>${data.itemName}</b> ${sign}${data.quantity} ${data.unit} bởi ${data.user}`, 'success');
-
-      // Prepend to transaction list
-      const list = document.getElementById('transactionList');
-      const row = document.createElement('div');
-      row.className = 'flex items-center justify-between animate-pulse';
-      row.innerHTML = `
-        <div>
-          <p class="text-sm font-medium text-gray-800">${data.itemName}</p>
-          <p class="text-xs text-gray-400">${data.user} • ${data.time}</p>
-        </div>
-        <span class="${data.type === 'in' ? 'badge-success' : 'badge-danger'}">
-          ${sign}${data.quantity} ${data.unit}
-        </span>`;
-      list.prepend(row);
-      setTimeout(() => row.classList.remove('animate-pulse'), 2000);
-    });
-
-    socket.on('low_stock', (data) => {
-      showToast(`⚠️ <b>${data.name}</b> sắp hết! Còn ${data.quantity} ${data.unit}`, 'warning');
-    });
-  </script>

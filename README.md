@@ -17,9 +17,6 @@
 | Morgan | HTTP logger |
 | Nodemon | Dev auto-reload |
 | dotenv | Environment variables |
-| ExcelJS | Xuất báo cáo Excel |
-| PDFKit | Xuất báo cáo PDF |
-| Socket.io | Realtime notifications |
 
 ## 🚀 Cài đặt & chạy
 
@@ -47,16 +44,13 @@ Mở trình duyệt: **http://localhost:3000**
 | Tính năng | Mô tả |
 |---|---|
 | 🔐 Đăng nhập/Đăng ký | JWT + Cookie + bcrypt |
-| 🏠 Dashboard | Thống kê + biểu đồ Chart.js |
+| 🏠 Dashboard | Thống kê tổng quan |
 | 📦 Quản lý vật dụng | CRUD + upload ảnh |
 | 📤 Nhập/Xuất kho | Ghi lịch sử tự động |
 | 📋 Lịch sử giao dịch | Lọc theo loại/vật dụng |
-| ⚠️ Cảnh báo tồn kho | Badge realtime |
+| ⚠️ Cảnh báo tồn kho | Badge hiển thị trạng thái |
 | 🔍 Tìm kiếm nâng cao | Lọc theo danh mục/vị trí/trạng thái/sắp xếp |
 | 📄 Phân trang | 10 item/trang |
-| 📊 Xuất Excel | Danh sách vật dụng + giao dịch |
-| 📄 Xuất PDF | Báo cáo vật dụng |
-| 🔔 Realtime | Toast thông báo giao dịch + hết hàng |
 | 👤 Profile | Cập nhật thông tin + đổi mật khẩu |
 | 👥 Quản lý User | Admin tạo/xóa/đổi role người dùng |
 
@@ -68,11 +62,11 @@ src/
 ├── app.js
 ├── models/          User, Item, Category, Location, Transaction
 ├── controllers/     auth, dashboard, item, category, location,
-│                    transaction, profile, export, user
-├── services/        auth, item, transaction, export
-├── routes/          9 route files
+│                    transaction, profile, user
+├── services/        auth, item, transaction
+├── routes/          8 route files
 ├── middlewares/     auth, role
-├── helpers/         jwt, upload, socket
+├── helpers/         jwt, upload
 ├── views/
 │   ├── partials/    sidebar, navbar, alert
 │   ├── auth/        login, register

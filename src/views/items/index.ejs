@@ -2,11 +2,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-lg font-semibold text-gray-800">Danh sách vật dụng</h2>
-          <p class="text-sm text-gray-400 mt-0.5">Tổng: <span class="font-medium text-gray-700"><%= totalCount %></span> vật dụng</p>
+          <p class="text-sm text-gray-400 mt-0.5">Tổng: <span class="font-medium text-gray-700"><%= items.length %></span> vật dụng hiển thị</p>
         </div>
         <div class="flex gap-2">
-          <a href="/export/items/excel<%= queryString %>" class="btn-secondary">📊 Excel</a>
-          <a href="/export/items/pdf<%= queryString %>" class="btn-secondary">📄 PDF</a>
           <% if (user.role === 'admin') { %>
             <a href="/items/create" class="btn-primary">➕ Thêm vật dụng</a>
           <% } %>
@@ -27,35 +25,6 @@
               <% categories.forEach(function(c) { %>
                 <option value="<%= c._id %>" <%= query.category === String(c._id) ? 'selected' : '' %>><%= c.icon %> <%= c.name %></option>
               <% }) %>
-            </select>
-          </div>
-          <div class="min-w-[150px]">
-            <label class="block text-xs text-gray-500 mb-1">Vị trí</label>
-            <select name="location" class="input-field">
-              <option value="">Tất cả</option>
-              <% locations.forEach(function(l) { %>
-                <option value="<%= l._id %>" <%= query.location === String(l._id) ? 'selected' : '' %>><%= l.icon %> <%= l.name %></option>
-              <% }) %>
-            </select>
-          </div>
-          <div class="min-w-[140px]">
-            <label class="block text-xs text-gray-500 mb-1">Trạng thái</label>
-            <select name="status" class="input-field">
-              <option value="">Tất cả</option>
-              <option value="ok" <%= query.status === 'ok' ? 'selected' : '' %>>✅ Còn hàng</option>
-              <option value="low" <%= query.status === 'low' ? 'selected' : '' %>>⚠️ Sắp hết</option>
-              <option value="out" <%= query.status === 'out' ? 'selected' : '' %>>❌ Hết hàng</option>
-            </select>
-          </div>
-          <div class="min-w-[130px]">
-            <label class="block text-xs text-gray-500 mb-1">Sắp xếp</label>
-            <select name="sort" class="input-field">
-              <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Mới nhất</option>
-              <option value="oldest" <%= query.sort === 'oldest' ? 'selected' : '' %>>Cũ nhất</option>
-              <option value="az" <%= query.sort === 'az' ? 'selected' : '' %>>A → Z</option>
-              <option value="za" <%= query.sort === 'za' ? 'selected' : '' %>>Z → A</option>
-              <option value="qty_asc" <%= query.sort === 'qty_asc' ? 'selected' : '' %>>Tồn kho ↑</option>
-              <option value="qty_desc" <%= query.sort === 'qty_desc' ? 'selected' : '' %>>Tồn kho ↓</option>
             </select>
           </div>
           <button type="submit" class="btn-primary">🔍 Lọc</button>
@@ -80,6 +49,7 @@
                 <th class="text-left px-5 py-3 font-medium text-gray-500">Vật dụng</th>
                 <th class="text-left px-5 py-3 font-medium text-gray-500">Danh mục</th>
                 <th class="text-left px-5 py-3 font-medium text-gray-500">Vị trí</th>
+
                 <th class="text-left px-5 py-3 font-medium text-gray-500">Tồn kho</th>
                 <th class="text-left px-5 py-3 font-medium text-gray-500">Trạng thái</th>
                 <th class="px-5 py-3"></th>
@@ -103,6 +73,7 @@
                   </td>
                   <td class="px-5 py-3 text-gray-600"><%= item.category ? item.category.icon + ' ' + item.category.name : '—' %></td>
                   <td class="px-5 py-3 text-gray-600"><%= item.location ? item.location.icon + ' ' + item.location.name : '—' %></td>
+
                   <td class="px-5 py-3 font-semibold text-gray-800"><%= item.quantity %> <span class="text-gray-400 font-normal"><%= item.unit %></span></td>
                   <td class="px-5 py-3">
                     <% if (item.quantity === 0) { %>
@@ -129,27 +100,6 @@
             </tbody>
           </table>
 
-          <!-- Pagination -->
-          <% if (totalPages > 1) { %>
-            <div class="flex items-center justify-between px-5 py-4 border-t border-gray-100">
-              <p class="text-xs text-gray-400">
-                Trang <span class="font-medium"><%= currentPage %></span> / <%= totalPages %>
-              </p>
-              <div class="flex gap-1">
-                <% if (currentPage > 1) { %>
-                  <a href="/items?<%= paginationBase %>&page=<%= currentPage - 1 %>" class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50">← Trước</a>
-                <% } %>
-                <% for(let p = Math.max(1, currentPage-2); p <= Math.min(totalPages, currentPage+2); p++) { %>
-                  <a href="/items?<%= paginationBase %>&page=<%= p %>"
-                    class="px-3 py-1 text-xs rounded-lg border <%= p === currentPage ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 hover:bg-gray-50' %>">
-                    <%= p %>
-                  </a>
-                <% } %>
-                <% if (currentPage < totalPages) { %>
-                  <a href="/items?<%= paginationBase %>&page=<%= currentPage + 1 %>" class="px-3 py-1 text-xs rounded-lg border border-gray-200 hover:bg-gray-50">Tiếp →</a>
-                <% } %>
-              </div>
-            </div>
-          <% } %>
+
         <% } %>
       </div>
